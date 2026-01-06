@@ -41,19 +41,36 @@ The challenge was to build a frontend-only solution that:
     8. Cheapest product
    - All analytics are derived dynamically from stored data
 ### **Key Features**
--  Product Management
+1.  Product Management
  -   Add and delete products dynamically
  -   Persistent state across pages
--  Inventory Statistics
+2.  Inventory Statistics
   -  Real-time calculation of totals and averages
--  API Integration
+3.  API Integration
  - Fetches initial data from DummyJSON API
  - Reload products on demand
--  Local Storage Management
+4.  Local Storage Management
  - Clear stored data instantly
  - Shared state across all pages
--  Client-Side Persistence
+5.  Client-Side Persistence
  -  Uses localStorage to maintain data on refresh
--  Responsive Design
+6.  Responsive Design
  -  Built using CSS Grid and Flexbox
  -  Mobile-friendly layout
+### **Technologies Used**
+-  HTML5 – Semantic structure and accessibility
+-  CSS3 – Responsive layouts, Grid, Flexbox, CSS variables
+-  JavaScript (ES6+)
+  1. Invoked Function Expression module pattern
+  2. Object destructuring
+  3. Arrow functions
+  4. Event delegation
+  5. Async/Await & Fetch API
+-  DummyJSON API – Mock backend data source
+-  Local Storage API – Client-side state persistence
+### **Application Flow**
+-  On page load, data is retrieved from localStorage
+-  If no stored data exists, products are fetched from the API
+-  Dashboard allows CRUD-like operations (Add/Delete)
+-  Changes persist across all pages
+-  Analytics page computes real-time metrics from stored data
