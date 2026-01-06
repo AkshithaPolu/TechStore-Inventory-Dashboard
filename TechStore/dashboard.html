@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechStore Admin Dashboard</title>
+
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --secondary-color: #1e40af;
+      --background-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --text-color: #1f2937;
+      --border-color: #e5e7eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: var(--background-color);
+      color: var(--text-color);
+    }
+
+    header {
+      background-color: var(--primary-color);
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+    }
+
+    nav {
+      background-color: var(--secondary-color);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+
+    main {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .stats {
+      grid-column: 1 / -1;
+      background-color: var(--card-bg);
+      padding: 15px;
+      display: flex;
+      justify-content: space-around;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 10px;
+    }
+
+    .dashboard-actions {
+      grid-column: 1 / -1;
+      background: var(--card-bg);
+      padding: 15px;
+      border-radius: 8px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .reload-btn {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .clear-btn {
+      background-color: var(--danger);
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-actions {
+        flex-direction: column;
+      }
+    }
+
+    .form-section,
+    .table-section {
+      background-color: var(--card-bg);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+    }
+
+    button {
+      padding: 10px;
+      background-color: var(--primary-color);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: var(--secondary-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background-color: var(--primary-color);
+      color: #fff;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    table img {
+      width: 50px;
+      border-radius: 4px;
+    }
+
+    .delete-btn {
+      background-color: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px;
+      background: #1e293b;
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>TechStore Admin</h1>
+    <p>Manage your product inventory</p>
+  </header>
+
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="products.html">Products</a>
+    <a href="analytics.html">Analytics</a>
+  </nav>
+
+  <main>
+
+    <section class="stats">
+      <div>
+        <strong>Total Products:</strong>
+        <span id="total-products">0</span>
+      </div>
+      <div>
+        <strong>Total Inventory Value:</strong>
+        $<span id="total-value">0</span>
+      </div>
+    </section>
+
+
+    <section class="dashboard-actions">
+      <button id="reload-api" class="reload-btn">Reload Products from API</button>
+      <button id="clear-storage" class="clear-btn">Clear Local Storage</button>
+      <p id="status" style="margin-top:10px;"></p>
+    </section>
+
+
+    <section class="form-section">
+      <h2>Add Product</h2>
+      <form id="product-form">
+        <input type="text" id="name" placeholder="Product Name" required>
+        <input type="number" id="price" placeholder="Price" min="1" required>
+        <input type="text" id="category" placeholder="Category" required>
+        <input type="number" id="stock" placeholder="Stock" min="1" required>
+        <button type="submit">Add Product</button>
+      </form>
+    </section>
+
+    <section class="table-section">
+      <h2>Product List</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Price ($)</th>
+            <th>Category</th>
+            <th>Stock</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="product-body"></tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <footer>
+    © 2026 TechStore Inventory System
+  </footer>
+
+  <script>
+    const TechStoreApp = (() => {
+
+      const API_URL = "https://dummyjson.com/products";
+      const STORAGE_KEY = "products";
+      let products = [];
+
+      const status = document.getElementById("status");
+
+      const reloadFromAPI = async () => {
+        status.textContent = "Reloading products from API...";
+        status.style.color = "#2563eb";
+
+        const res = await fetch(API_URL);
+        const data = await res.json();
+
+        products = data.products;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+        renderTable();
+
+        status.textContent = "Products reloaded successfully!";
+        status.style.color = "#16a34a";
+      };
+
+      const clearStorage = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        products = [];
+        renderTable();
+
+        status.textContent = "Local storage cleared. Reload from API to restore.";
+        status.style.color = "#dc2626";
+      };
+
+      const fetchProducts = async () => {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        return data.products;
+      };
+
+      const renderTable = () => {
+        const tbody = document.getElementById("product-body");
+        tbody.innerHTML = "";
+
+        products.forEach(({ id, title, price, category, stock, thumbnail }) => {
+          tbody.innerHTML += `
+        <tr>
+          <td><img src="${thumbnail}"></td>
+          <td>${title}</td>
+          <td>${price}</td>
+          <td>${category}</td>
+          <td>${stock}</td>
+          <td>
+            <button class="delete-btn" data-id="${id}">Delete</button>
+          </td>
+        </tr>
+      `;
+        });
+
+        updateStats();
+      };
+
+      const updateStats = () => {
+        document.getElementById("total-products").textContent = products.length;
+
+        const total = products.reduce(
+          (sum, p) => sum + p.price * p.stock,
+          0
+        );
+
+        document.getElementById("total-value").textContent = total.toFixed(2);
+      };
+
+      const initForm = () => {
+        document.getElementById("product-form").addEventListener("submit", e => {
+          e.preventDefault();
+
+          const newProduct = {
+            id: Date.now(),
+            title: name.value,
+            price: Number(price.value),
+            category: category.value,
+            stock: Number(stock.value),
+            thumbnail: "https://via.placeholder.com/50"
+          };
+
+          products = [...products, newProduct];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+          renderTable();
+          e.target.reset();
+        });
+      };
+
+      const initDelete = () => {
+        document.getElementById("product-body").addEventListener("click", e => {
+          if (e.target.classList.contains("delete-btn")) {
+            const id = Number(e.target.dataset.id);
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+            renderTable();
+          }
+        });
+      };
+
+      const init = async () => {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        products = stored ? JSON.parse(stored) : await fetchProducts();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+        renderTable();
+        initForm();
+        initDelete();
+        document.getElementById("reload-api").addEventListener("click", reloadFromAPI);
+        document.getElementById("clear-storage").addEventListener("click", clearStorage);
+
+      };
+
+      return { init };
+    })();
+
+    TechStoreApp.init();
+  </script>
+
+</body>
+
+</html>

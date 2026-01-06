@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechStore – Products</title>
+
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --secondary-color: #1e40af;
+      --background-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --text-color: #1f2937;
+      --border-color: #e5e7eb;
+      --danger: #dc2626;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background-color: var(--background-color);
+      color: var(--text-color);
+    }
+
+    header {
+      background-color: var(--primary-color);
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+    }
+
+    nav {
+      background-color: var(--secondary-color);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      padding: 30px;
+    }
+
+    section {
+      background-color: var(--card-bg);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background-color: var(--primary-color);
+      color: #fff;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    table img {
+      width: 50px;
+      border-radius: 4px;
+    }
+
+    .delete-btn {
+      background-color: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      opacity: 0.85;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px;
+      background: #1e293b;
+      color: white;
+      margin-top: 30px;
+    }
+
+    @media (max-width: 768px) {
+      main {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>TechStore Admin</h1>
+    <p>Product Inventory</p>
+  </header>
+
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="products.html">Products</a>
+    <a href="analytics.html">Analytics</a>
+  </nav>
+
+  <main>
+    <section>
+      <h2 style="margin-bottom:15px;">Products List</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Price ($)</th>
+            <th>Category</th>
+            <th>Stock</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="product-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 TechStore Inventory System
+  </footer>
+
+  <script>
+    const ProductsPage = (() => {
+
+      const API_URL = "https://dummyjson.com/products";
+      const STORAGE_KEY = "products";
+      let products = [];
+
+      const fetchProducts = async () => {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        return data.products;
+      };
+
+      const renderTable = () => {
+        const tbody = document.getElementById("product-body");
+        tbody.innerHTML = "";
+
+        products.map(({ id, title, price, category, stock, thumbnail }) => {
+          tbody.innerHTML += `
+        <tr>
+          <td><img src="${thumbnail}"></td>
+          <td>${title}</td>
+          <td>${price}</td>
+          <td>${category}</td>
+          <td>${stock}</td>
+          <td>
+            <button class="delete-btn" data-id="${id}">Delete</button>
+          </td>
+        </tr>
+      `;
+        });
+      };
+
+      const initDelete = () => {
+        document.getElementById("product-body").addEventListener("click", e => {
+          if (e.target.classList.contains("delete-btn")) {
+            const id = Number(e.target.dataset.id);
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+            renderTable();
+          }
+        });
+      };
+
+      const init = async () => {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        products = stored ? JSON.parse(stored) : await fetchProducts();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+        renderTable();
+        initDelete();
+      };
+
+      return { init };
+
+    })();
+
+    ProductsPage.init();
+  </script>
+
+</body>
+
+</html>
